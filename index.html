@@ -110,7 +110,7 @@
   </div>
 
   <main class="wrap">
-    <div class="badge">100% Browser-Local · OpenAI strict:true + Anthropic tool_use + Gemini responseSchema + TS + Zod</div>
+    <div class="badge">100% Browser-Local · OpenAI strict:true + Anthropic tool_use + Gemini responseSchema + TS + Zod</div><a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="display:inline-block;background:rgba(251,191,36,0.14);color:#fde68a;border:1px solid rgba(251,191,36,0.45);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;text-decoration:none;margin-left:8px;margin-bottom:10px;">⚡ 50 Prompts + 10 Stack Rules ($3.75 w/ LAUNCH25) →</a>
     <h1>AI Structured Outputs &amp; Tool-Calling JSON Schema Studio</h1>
     <p class="sub">Paste any sample JSON once in browser RAM to instantly emit strict <strong>OpenAI <code>response_format</code></strong> (auto <code>additionalProperties: false</code> &amp; nullable types), <strong>Anthropic <code>tool_use</code></strong>, <strong>Gemini <code>responseSchema</code></strong>, <strong>TypeScript</strong>, and <strong>Zod</strong> — plus test candidate LLM outputs live.</p>
 
@@ -302,8 +302,7 @@
 
     $('copyBtn').addEventListener('click', async () => {
       await navigator.clipboard.writeText($('outputCode').textContent);
-      $('toast').textContent = 'Copied generated schema/code to clipboard!';
-      setTimeout(() => { $('toast').textContent = ''; }, 3000);
+      $('toast').innerHTML = '✓ Copied schema/code! Pair it with 50 production prompts &amp; 10 lean AGENTS.md templates: <a href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener" style="color:#fde68a;font-weight:700;">AI Coding Vault ($3.75 w/ LAUNCH25) →</a>';
     });
 
     $('downloadBtn').addEventListener('click', () => {
