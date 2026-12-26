@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free AI Structured Outputs JSON Schema Studio (OpenAI strict, Anthropic, Gemini, TS &amp; Zod)</title>
+  <meta name="description" content="Paste any sample JSON payload locally in browser RAM to instantly generate OpenAI Structured Outputs (strict: true), Anthropic tool_use input_schema, Gemini responseSchema, JSON Schema Draft 2020-12, TypeScript interfaces & Zod schemas — plus validate LLM outputs live. Zero uploads, MIT." />
+  <link rel="canonical" href="https://wei1212wei.github.io/ai-json-schema-studio/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AI Structured Outputs &amp; Tool-Calling JSON Schema Studio" />
+  <meta property="og:description" content="Paste sample JSON once -> export OpenAI strict response_format, Anthropic input_schema, Gemini responseSchema, TypeScript &amp; Zod + validate payloads locally." />
+  <meta property="og:url" content="https://wei1212wei.github.io/ai-json-schema-studio/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "AI Structured Outputs JSON Schema Studio (OpenAI, Anthropic, Gemini, TypeScript & Zod)",
+        "url": "https://wei1212wei.github.io/ai-json-schema-studio/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "100% browser-local JSON-to-Schema converter generating OpenAI strict structured output schemas, Anthropic tool_use input_schema, Google Gemini responseSchema, TypeScript interfaces, and Zod schemas with a live recursive payload validator."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does OpenAI Structured Outputs reject standard JSON Schemas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OpenAI strict mode requires additionalProperties: false on every nested object, every property listed in required[], and nullable fields typed as [type, null]. This studio applies those strict rules automatically."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this tool upload my sample JSON API payloads to any server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All schema inference, TypeScript/Zod code generation, and payload validation run 100% locally in your browser RAM with zero network requests."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg:#0b1120; --panel:#0f172a; --card:#020617; --border:#1e293b;
+      --ink:#f8fafc; --muted:#94a3b8; --teal:#2dd4bf; --ok:#34d399;
+      --warn:#fbbf24; --danger:#f87171; --blue:#38bdf8;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Inter",sans-serif; background:radial-gradient(circle at top,#132c3d 0%,#0b1120 55%); color:var(--ink); line-height:1.55; }
+    .topbar { background:#020617; border-bottom:1px solid #1e293b; padding:10px 16px; font-size:13px; }
+    .topbar-inner { max-width:1240px; margin:0 auto; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; align-items:center; }
+    .topbar a { color:#cbd5e1; text-decoration:none; font-weight:600; margin-right:10px; }
+    .topbar a:hover, .topbar a.active { color:#5eead4; }
+    .wrap { max-width:1240px; margin:0 auto; padding:24px 16px 64px; }
+    .badge { display:inline-block; background:#134e4a; color:#5eead4; border:1px solid #0f766e; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; margin-bottom:10px; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,3.4vw,34px); letter-spacing:-0.02em; }
+    .sub { margin:0 0 18px; color:#cbd5e1; max-width:880px; font-size:15px; }
+    .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .preset-btn { background:var(--panel); border:1px solid #26354d; color:var(--ink); border-radius:9px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .preset-btn:hover, .preset-btn.active { border-color:var(--teal); background:#0c2330; color:#5eead4; }
+    .grid { display:grid; grid-template-columns:1fr 1.1fr; gap:18px; align-items:start; }
+    @media (max-width:940px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .panel h2 { margin:0 0 10px; font-size:15.5px; color:#e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .row2 { display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin-bottom:10px; }
+    @media (max-width:560px) { .row2 { grid-template-columns:1fr; } }
+    label { display:block; font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:4px; }
+    input[type="text"], textarea { width:100%; background:var(--card); color:var(--ink); border:1px solid #334155; border-radius:8px; padding:9px 11px; font-size:12.5px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; line-height:1.5; }
+    textarea { resize:vertical; }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .tab-btn { background:var(--card); color:var(--muted); border:1px solid #334155; border-radius:8px; padding:7px 11px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
+    .tab-btn.active { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    pre.codebox { background:var(--card); border:1px solid #1e293b; border-radius:10px; padding:14px; margin:0; overflow:auto; max-height:460px; font-size:12.5px; line-height:1.5; color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+    .btn { background:#1e293b; color:#f1f5f9; border:1px solid #334155; border-radius:8px; padding:8px 13px; font-size:13px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-family:inherit; }
+    .btn-primary { background:#0f766e; border-color:#14b8a6; color:#f0fdfa; }
+    .btn-amber { background:#f59e0b; border-color:#fbbf24; color:#0f172a; }
+    .status-ok { color:var(--ok); font-size:13px; font-weight:700; margin-top:8px; }
+    .status-err { color:var(--danger); font-size:13px; font-weight:700; margin-top:8px; white-space:pre-wrap; }
+    .toast { font-size:12.5px; color:#5eead4; min-height:18px; margin-top:6px; }
+    .cta-box { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); border:1.5px solid #fbbf24; border-radius:14px; padding:18px 20px; margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .cta-box h3 { margin:0 0 4px; font-size:16px; color:#fde68a; }
+    .cta-box p { margin:0; font-size:13.5px; color:#e2e8f0; max-width:720px; }
+    footer { margin-top:28px; text-align:center; font-size:12.5px; color:var(--muted); }
+    footer a { color:#5eead4; text-decoration:none; margin:0 6px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <strong>LocalFirst Indie Studio · 30 Free Zero-Backend Tools</strong>
+      <nav>
+        <a href="https://wei1212wei.github.io/?lang=en">🏠 All 30 Tools</a>
+        <a href="https://wei1212wei.github.io/ai-json-schema-studio/" class="active">🧬 Structured JSON</a>
+        <a href="https://wei1212wei.github.io/mcp-schema-builder/">🔌 MCP Schema</a>
+        <a href="https://wei1212wei.github.io/claude-hooks-builder/">🛡️ Claude Hooks</a>
+        <a href="https://wei1212wei.github.io/ai-skill-builder/">🧩 SKILL.md</a>
+        <a href="https://wei1212wei.github.io/env-secret-redactor/">🔐 Secret Redactor</a>
+        <a href="https://wei1212wei.github.io/ai-saas-pricing-calc/">📊 AI SaaS Margin</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="badge">100% Browser-Local · OpenAI strict:true + Anthropic tool_use + Gemini responseSchema + TS + Zod</div>
+    <h1>AI Structured Outputs &amp; Tool-Calling JSON Schema Studio</h1>
+    <p class="sub">Paste any sample JSON once in browser RAM to instantly emit strict <strong>OpenAI <code>response_format</code></strong> (auto <code>additionalProperties: false</code> &amp; nullable types), <strong>Anthropic <code>tool_use</code></strong>, <strong>Gemini <code>responseSchema</code></strong>, <strong>TypeScript</strong>, and <strong>Zod</strong> — plus test candidate LLM outputs live.</p>
+
+    <div class="presets" id="presetBar"></div>
+
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h2>1. Sample JSON Payload (100% Local RAM)</h2>
+          <div class="row2">
+            <div>
+              <label for="schemaName">Schema / Tool Name</label>
+              <input type="text" id="schemaName" value="support_ticket_triage" />
+            </div>
+            <div>
+              <label for="schemaDesc">Description (for LLM routing)</label>
+              <input type="text" id="schemaDesc" value="Classify an incoming customer support message." />
+            </div>
+          </div>
+          <label for="sampleJson">Paste Sample JSON Object</label>
+          <textarea id="sampleJson" rows="16" spellcheck="false"></textarea>
+          <div id="parseStatus"></div>
+        </div>
+
+        <div class="panel">
+          <h2>2. Live Strict Payload Validator</h2>
+          <label for="testJson">Paste Any LLM Output JSON to Test Against the Strict Schema</label>
+          <textarea id="testJson" rows="7" spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="validateBtn">✅ Validate Output</button>
+            <button type="button" class="btn" id="loadBrokenBtn">⚠️ Load Broken Output Sample</button>
+          </div>
+          <div id="validateStatus"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>3. Generated Provider Schema &amp; Typed Code</h2>
+          <div class="tabs" id="fmtTabs">
+            <button type="button" class="tab-btn active" data-fmt="openai">OpenAI strict:true</button>
+            <button type="button" class="tab-btn" data-fmt="anthropic">Anthropic tool_use</button>
+            <button type="button" class="tab-btn" data-fmt="gemini">Gemini responseSchema</button>
+            <button type="button" class="tab-btn" data-fmt="ts">TypeScript</button>
+            <button type="button" class="tab-btn" data-fmt="zod">Zod (.strict)</button>
+            <button type="button" class="tab-btn" data-fmt="jsonschema">JSON Schema</button>
+          </div>
+          <pre class="codebox" id="outputCode"></pre>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="copyBtn">📋 Copy Output</button>
+            <button type="button" class="btn" id="downloadBtn">⬇️ Download File</button>
+            <a class="btn" href="https://github.com/wei1212wei/llm-prompt-eval-starter" target="_blank" rel="noopener">🧪 Test in CI (Eval Runner) →</a>
+          </div>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Want 50 Production Engineering Prompts + 10 Lean Stack Rules + CLI Secret Redactor?</h3>
+        <p>Pair your strict JSON schemas with our <strong>2026 AI Coding Agent Playbook &amp; 50-Prompt Vault</strong> (10 concise &lt;35-line <code>AGENTS.md</code> templates, 50 copy-paste prompts in Markdown &amp; PromptSlash JSON, plus a zero-dependency Node CLI log redactor) — <strong>$3.75 one-time</strong> (25% off $5 with code <code>LAUNCH25</code>).</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn btn-amber" href="https://weiwave3.gumroad.com/l/ai-coding-vault/LAUNCH25" target="_blank" rel="noopener">Get AI Coding Vault ($3.75) →</a>
+        <a class="btn" href="https://weiwave3.gumroad.com/l/dpxrvc" target="_blank" rel="noopener">Free $0+ Starter Pack</a>
+      </div>
+    </div>
+
+    <footer>
+      MIT Open Source · 100% Browser-Local (0 Uploads) ·
+      <a href="https://wei1212wei.github.io/?lang=en">All 30 Free Tools</a> ·
+      <a href="https://github.com/wei1212wei/ai-json-schema-studio" target="_blank" rel="noopener">GitHub Source</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      SAMPLE_PAYLOADS,
+      inferJsonSchema,
+      buildOpenAiResponseFormat,
+      buildAnthropicTool,
+      buildGeminiResponseSchema,
+      buildTypeScriptInterface,
+      buildZodSchema,
+      validatePayloadAgainstSchema,
+    } from './studio.js';
+
+    const $ = (id) => document.getElementById(id);
+    let activePresetId = SAMPLE_PAYLOADS[0].id;
+    let activeFmt = 'openai';
+    let parsedSample = SAMPLE_PAYLOADS[0].json;
+
+    function renderPresets() {
+      const bar = $('presetBar');
+      bar.innerHTML = '';
+      for (const p of SAMPLE_PAYLOADS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (p.id === activePresetId ? ' active' : '');
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          activePresetId = p.id;
+          $('schemaName').value = p.schemaName;
+          $('schemaDesc').value = p.description;
+          const pretty = JSON.stringify(p.json, null, 2);
+          $('sampleJson').value = pretty;
+          $('testJson').value = pretty;
+          renderPresets();
+          recompute();
+          runValidation();
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function recompute() {
+      try {
+        parsedSample = JSON.parse($('sampleJson').value);
+        $('parseStatus').className = 'status-ok';
+        $('parseStatus').textContent = '✓ Valid JSON parsed locally in RAM';
+      } catch (err) {
+        $('parseStatus').className = 'status-err';
+        $('parseStatus').textContent = '✗ JSON Parse Error: ' + err.message;
+        return;
+      }
+
+      const name = $('schemaName').value;
+      const desc = $('schemaDesc').value;
+      let out = '';
+      if (activeFmt === 'openai') {
+        out = JSON.stringify(buildOpenAiResponseFormat(parsedSample, name, desc), null, 2);
+      } else if (activeFmt === 'anthropic') {
+        out = JSON.stringify(buildAnthropicTool(parsedSample, name, desc), null, 2);
+      } else if (activeFmt === 'gemini') {
+        out = JSON.stringify(buildGeminiResponseSchema(parsedSample), null, 2);
+      } else if (activeFmt === 'ts') {
+        out = buildTypeScriptInterface(parsedSample, name);
+      } else if (activeFmt === 'zod') {
+        out = buildZodSchema(parsedSample, name);
+      } else {
+        out = JSON.stringify(
+          { $schema: 'https://json-schema.org/draft/2020-12/schema', title: name, ...inferJsonSchema(parsedSample) },
+          null,
+          2
+        );
+      }
+      $('outputCode').textContent = out;
+    }
+
+    function runValidation() {
+      try {
+        const candidate = JSON.parse($('testJson').value);
+        const strictSchema = buildOpenAiResponseFormat(parsedSample, $('schemaName').value, $('schemaDesc').value).json_schema.schema;
+        const errs = validatePayloadAgainstSchema(candidate, strictSchema);
+        if (errs.length === 0) {
+          $('validateStatus').className = 'status-ok';
+          $('validateStatus').textContent = '✓ PASS — Payload conforms 100% to the strict schema!';
+        } else {
+          $('validateStatus').className = 'status-err';
+          $('validateStatus').textContent = `✗ FAIL (${errs.length} issue${errs.length > 1 ? 's' : ''}):\n- ` + errs.join('\n- ');
+        }
+      } catch (err) {
+        $('validateStatus').className = 'status-err';
+        $('validateStatus').textContent = '✗ Invalid Candidate JSON: ' + err.message;
+      }
+    }
+
+    document.querySelectorAll('#fmtTabs .tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#fmtTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFmt = btn.dataset.fmt;
+        recompute();
+      });
+    });
+
+    for (const id of ['schemaName', 'schemaDesc', 'sampleJson']) {
+      $(id).addEventListener('input', recompute);
+    }
+    $('validateBtn').addEventListener('click', runValidation);
+    $('loadBrokenBtn').addEventListener('click', () => {
+      const broken = { ...(typeof parsedSample === 'object' && parsedSample ? parsedSample : {}), unexpected_extra_key: true };
+      const firstKey = Object.keys(broken)[0];
+      if (firstKey && firstKey !== 'unexpected_extra_key') delete broken[firstKey];
+      $('testJson').value = JSON.stringify(broken, null, 2);
+      runValidation();
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText($('outputCode').textContent);
+      $('toast').textContent = 'Copied generated schema/code to clipboard!';
+      setTimeout(() => { $('toast').textContent = ''; }, 3000);
+    });
+
+    $('downloadBtn').addEventListener('click', () => {
+      const ext = activeFmt === 'ts' || activeFmt === 'zod' ? 'ts' : 'json';
+      const fname = `${($('schemaName').value || 'schema').replace(/[^a-zA-Z0-9_-]/g, '_')}.${activeFmt}.${ext}`;
+      const url = URL.createObjectURL(new Blob([$('outputCode').textContent + '\n'], { type: 'text/plain' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      $('toast').textContent = `Downloaded ${fname}`;
+    });
+
+    // Init
+    const first = SAMPLE_PAYLOADS[0];
+    $('schemaName').value = first.schemaName;
+    $('schemaDesc').value = first.description;
+    const pretty = JSON.stringify(first.json, null, 2);
+    $('sampleJson').value = pretty;
+    $('testJson').value = pretty;
+    renderPresets();
+    recompute();
+    runValidation();
+  </script>
+</body>
+</html>
